@@ -131,6 +131,7 @@ try{tab=localStorage.getItem('slon-tab2')||tab}catch(e){}
 const tabs=()=>{if(!S.includes(tab))tab=S[0];$('tabs').innerHTML=S.map(x=>`<button data-t="${esc(x)}" aria-pressed="${x===tab&&!$('q').value.trim()}">${esc(x)}</button>`).join('')};
 const row=(c,sec)=>`<button class="item" data-c="${esc(c.id)}"><b>${esc(c.t)}</b>${sec?`<small>${esc(c.s)}</small>`:''}</button>`;
 const ending=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'ситуация':a>=2&&a<=4&&(b<12||b>14)?'ситуации':'ситуаций'};
+const note=t=>{let n=$('srcnote');if(!n){n=document.createElement('p');n.id='srcnote';n.style.cssText='max-width:860px;margin:0 auto;padding:0 16px 32px;font-size:13px;color:var(--mute)';$('main').after(n)}n.textContent=t};
 const list=()=>{
  const q=$('q').value.trim();
  if(q){const r=search(q);
@@ -166,11 +167,12 @@ addEventListener('hashchange',route);
 /* ---------- data: cache -> built-in -> live sheet ---------- */
 let cached=null;try{cached=JSON.parse(localStorage.getItem('slon-rows')||'null')}catch(e){}
 if(!(cached&&load(cached)))load(FALLBACK);
+note(cached?'Показана сохранённая версия правил. Обновляю из таблицы…':'Показана встроенная версия правил. Обновляю из таблицы…');
 route();
 window.slonData=res=>{
  try{if(!res||res.status!=='ok')return;
   const t=res.table,rows=[t.cols.map(c=>c.label)].concat(t.rows.map(r=>(r.c||[]).map(x=>x?(x.v??''):'')));
-  if(load(rows)){try{localStorage.setItem('slon-rows',JSON.stringify(rows))}catch(e){}route()}
+  if(load(rows)){try{localStorage.setItem('slon-rows',JSON.stringify(rows))}catch(e){}route();note('Правила загружены из таблицы в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))}
  }catch(e){}
 };
 const sc=document.createElement('script');
